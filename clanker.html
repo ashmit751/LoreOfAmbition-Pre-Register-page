@@ -913,7 +913,13 @@
 
       .nav-switcher {
         order: 3;
-        margin: 0 auto;
+        width: 100%;
+        justify-content: center;
+      }
+
+      .switch-pill {
+        flex: 1;
+        justify-content: center;
       }
 
       .hero {
@@ -984,7 +990,8 @@
         <span class="logo-name">Lore of Ambition</span>
       </a>
 
-      <div class="nav-switcher" aria-label="Current page">
+      <div class="nav-switcher" role="navigation" aria-label="Product switcher">
+        <a href="/index.html" class="switch-pill">Lore</a>
         <a href="/clanker.html" class="switch-pill active" aria-current="page">CLANKER <span
             class="pill-tag">AI</span></a>
       </div>
