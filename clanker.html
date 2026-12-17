@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CLANKER — Personal AI Assistant | Lore of Ambition</title>
+  <meta name="description"
+    content="CLANKER is a personal AI assistant designed for people building real things — proactive briefs, persistent memory, and focused execution without the busywork.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* ===== RESET ===== */
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ===== DESIGN TOKENS ===== */
+    :root {
+      --bg: #070D19;
+      --surface: #0D1526;
+      --raised: #121D33;
+      --early-surface: #0F1A30;
+
+      --primary: #4D8BFF;
+      --primary-hover: #3A78F2;
+      --primary-dim: rgba(77, 139, 255, 0.12);
+      --primary-border: rgba(77, 139, 255, 0.28);
+      --primary-glow: rgba(77, 139, 255, 0.16);
+
+      --accent: #F59E0B;
+      --danger: #F87171;
+      --success: #34D399;
+
+      --text-primary: #FFFFFF;
+      --text-secondary: #A6B3C9;
+      --text-muted: #7C8BA4;
+
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.16);
+
+      --font-heading: 'Montserrat', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    input,
+    button {
+      -webkit-appearance: none;
+      appearance: none;
+      font-family: inherit;
+    }
+
+    a,
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ===== SHARED UTILITIES ===== */
+    .kicker {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      transition: border-color 180ms ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-hover);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 180ms ease, transform 100ms ease, box-shadow 180ms ease;
+      box-shadow: 0 0 20px var(--primary-glow);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 13px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-hover);
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 48px 0;
+    }
+
+    /* ===== NAV ===== */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 28px 0 0;
+    }
+
+    .logo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .logo-img {
+      height: 56px;
+      width: auto;
+      display: block;
+    }
+
+    .logo-name {
+      font-family: var(--font-heading);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .nav-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+
+    .switch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: background 180ms ease, color 180ms ease;
+      white-space: nowrap;
+    }
+
+    .switch-pill:hover {
+      color: var(--text-primary);
+    }
+
+    .switch-pill.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 0 16px var(--primary-glow);
+    }
+
+    .switch-pill .pill-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+    }
+
+    .nav-link {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 180ms ease;
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      padding: 56px 0 48px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: clamp(38px, 7.5vw, 62px);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      color: var(--text-primary);
+    }
+
+    h1 .accent-word {
+      color: var(--primary);
+    }
+
+    .subhead {
+      font-size: 17px;
+      color: var(--text-secondary);
+      max-width: 540px;
+      margin: 0 auto 36px;
+      line-height: 1.65;
+    }
+
+    /* ===== FORM ===== */
+    .signup-form {
+      display: flex;
+      gap: 8px;
+      max-width: 440px;
+      margin: 0 auto 14px;
+    }
+
+    .signup-form input {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 16px;
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .signup-form input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .signup-form input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-dim);
+    }
+
+    .signup-form input[aria-invalid="true"] {
+      border-color: var(--danger);
+    }
+
+    .form-error {
+      display: none;
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 10px;
+    }
+
+    .form-note {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    /* ===== SOCIAL PROOF COUNTER (DB-ONLY) ===== */
+    .counter-strip {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    .avatars {
+      display: flex;
+      align-items: center;
+    }
+
+    .avatars img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--bg);
+      margin-left: -8px;
+    }
+
+    .avatars img:first-child {
+      margin-left: 0;
+    }
+
+    .counter-text {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .counter-text .count {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* ===== SUCCESS CONFIRMATION ===== */
+    .success-screen {
+      display: none;
+      padding: 56px 0 48px;
+      text-align: center;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .success-badge {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 22px;
+      background: var(--primary-dim);
+      border: 1px solid var(--primary-border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 28px var(--primary-glow);
+    }
+
+    .success-badge svg {
+      width: 30px;
+      height: 30px;
+      stroke: var(--primary);
+      stroke-width: 2.5;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .success-screen h2 {
+      font-family: var(--font-heading);
+      font-size: clamp(24px, 4vw, 32px);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .success-copy {
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 440px;
+      margin: 0 auto 28px;
+    }
+
+    .member-card {
+      background: var(--surface);
+      border: 1px solid var(--primary-border);
+      border-radius: 16px;
+      padding: 26px 24px;
+      max-width: 420px;
+      margin: 0 auto 24px;
+      box-shadow: 0 0 32px rgba(77, 139, 255, 0.08);
+    }
+
+    .member-card .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .member-card .card-number {
+      font-family: var(--font-heading);
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+
+    .member-card .card-status {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      word-break: break-word;
+    }
+
+    .success-next {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .success-next a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .success-next a:hover {
+      text-decoration: underline;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ===== PRODUCT PREVIEW / DAILY OPERATOR BRIEF ===== */
+    .preview-card {
+      background: var(--surface);
+      border: 1px solid var(--primary-border);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 64px;
+      box-shadow: 0 0 40px rgba(77, 139, 255, 0.08), 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preview-identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .preview-orb {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 10px var(--primary);
+      flex-shrink: 0;
+    }
+
+    .preview-name {
+      font-family: var(--font-heading);
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--text-primary);
+    }
+
+    .preview-status {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      background: var(--primary-dim);
+      border: 1px solid var(--primary-border);
+      padding: 4px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .preview-disclaimer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .preview-concept-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .preview-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .preview-item {
+      background: var(--raised);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .preview-item-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .preview-item-text {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .preview-meta {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ===== WHY CLANKER ===== */
+    .section-block {
+      margin-bottom: 64px;
+    }
+
+    .section-header-center {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .section-header-center h2 {
+      font-family: var(--font-heading);
+      font-size: clamp(24px, 4vw, 32px);
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+
+    .section-header-center p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .pillar {
+      padding: 22px 18px;
+      text-align: left;
+    }
+
+    .pillar-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--primary-dim);
+      border: 1px solid var(--primary-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      color: var(--primary);
+    }
+
+    .pillar-badge svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .pillar h3 {
+      font-family: var(--font-heading);
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .pillar p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ===== BUILT FOR SECTION ===== */
+    .section-title {
+      font-family: var(--font-heading);
+      font-size: clamp(22px, 3.4vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 24px;
+    }
+
+    .usecase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .usecase-card {
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .usecase-card:hover {
+      border-color: var(--primary-border);
+    }
+
+    .uc-cat {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .uc-title {
+      font-family: var(--font-heading);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+
+    .uc-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ===== EARLY ACCESS SECTION ===== */
+    .early-access-card {
+      background: var(--early-surface);
+      border: 1px solid var(--primary-border);
+      border-radius: 20px;
+      padding: 42px 32px;
+      text-align: center;
+      margin-bottom: 64px;
+      box-shadow: 0 0 42px rgba(77, 139, 255, 0.1);
+    }
+
+    .early-access-card h2 {
+      font-family: var(--font-heading);
+      font-size: clamp(22px, 3.6vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 12px;
+    }
+
+    .early-access-card>p {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      max-width: 440px;
+      margin: 0 auto 28px;
+    }
+
+    .early-perks {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 390px;
+      margin: 0 auto 32px;
+      text-align: left;
+    }
+
+    .perk {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .perk-check {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary-dim);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .perk-check svg {
+      width: 11px;
+      height: 11px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      text-align: center;
+      padding: 48px 0 40px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-logo {
+      font-family: var(--font-heading);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+
+    .footer-tagline {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 380px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .footer-socials {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 26px 0;
+    }
+
+    .footer-socials a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
+    }
+
+    .footer-socials a:hover {
+      border-color: var(--border-hover);
+      color: var(--text-primary);
+      background: var(--surface);
+    }
+
+    .footer-socials svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px 20px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .footer-bottom a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 180ms ease;
+    }
+
+    .footer-bottom a:hover {
+      color: var(--text-secondary);
+    }
+
+    .footer-dot {
+      opacity: 0.35;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 720px) {
+      .pillars {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 580px) {
+      nav {
+        flex-wrap: wrap;
+        row-gap: 14px;
+        padding-top: 22px;
+      }
+
+      .logo-img {
+        height: 44px;
+      }
+
+      .logo-name {
+        font-size: 12px;
+      }
+
+      .nav-switcher {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+      }
+
+      .switch-pill {
+        flex: 1;
+        justify-content: center;
+      }
+
+      .hero {
+        padding: 40px 0 36px;
+      }
+
+      .subhead {
+        font-size: 15.5px;
+      }
+
+      .signup-form {
+        flex-direction: column;
+      }
+
+      .signup-form input,
+      .signup-form button {
+        width: 100%;
+      }
+
+      .preview-card {
+        padding: 18px;
+      }
+
+      .preview-header,
+      .preview-disclaimer,
+      .preview-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .usecase-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .early-access-card {
+        padding: 30px 20px;
+      }
+
+      .cta-row {
+        flex-direction: column;
+      }
+
+      .btn-primary,
+      .btn-secondary {
+        width: 100%;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .footer-dot {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="wrap">
+
+    <nav aria-label="Main navigation">
+      <a href="/index.html" class="logo-link">
+        <img src="assets/Gemini_Generated_Image_8uetn98uetn98uet-removebg-preview.png" alt="Lore of Ambition logo"
+          class="logo-img">
+        <span class="logo-name">Lore of Ambition</span>
+      </a>
+
+      <div class="nav-switcher" role="navigation" aria-label="Product switcher">
+        <a href="/index.html" class="switch-pill">Lore</a>
+        <a href="/clanker.html" class="switch-pill active" aria-current="page">CLANKER <span
+            class="pill-tag">AI</span></a>
+      </div>
+
+      <a href="https://www.instagram.com/unstable_conclusions/?hl=en" target="_blank" rel="noopener" class="nav-link">
+        Follow the build ↗
+      </a>
+    </nav>
+
+    <section class="hero" id="early-access">
+      <span class="eyebrow">AI PERSONAL ASSISTANT · EARLY ACCESS</span>
+
+      <h1>MEET <span class="accent-word">CLANKER</span></h1>
+
+      <p class="subhead">
+        A personal AI assistant designed for people building real things — proactive briefs, persistent memory, and
+        focused execution without the busywork.
+      </p>
+
+      <form class="signup-form" id="clankerSignupForm" novalidate>
+        <input type="email" id="emailInput" placeholder="you@email.com" aria-label="Email address" autocomplete="email"
+          inputmode="email" required>
+        <button type="submit" class="btn-primary">Join waitlist</button>
+      </form>
+      <p id="formError" class="form-error" role="alert" aria-live="polite"></p>
+
+      <p class="form-note">
+        Early-access wave opens soon — reserve your spot on the CLANKER waitlist.
+      </p>
+
+      <div class="counter-strip" id="counterStrip">
+        <div class="avatars">
+          <img src="assets/1.png" alt="Builder avatar" width="28" height="28">
+          <img src="assets/2.png" alt="Builder avatar" width="28" height="28">
+          <img src="assets/3.png" alt="Builder avatar" width="28" height="28">
+        </div>
+        <div class="counter-text"><span class="count" id="counterNum"></span> builders already on the waitlist</div>
+      </div>
+    </section>
+
+    <section class="success-screen" id="successScreen" aria-live="polite">
+      <div class="success-badge">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </div>
+      <span class="eyebrow">Early Access Reserved</span>
+      <h2>You're on the CLANKER Waitlist</h2>
+      <p class="success-copy">Your email has been saved for the first rollout wave of CLANKER.</p>
+
+      <div class="member-card">
+        <div class="card-title">Waitlist Status</div>
+        <div class="card-number" id="memberNum">Confirmed</div>
+        <div class="card-status" id="confirmedEmail"></div>
+      </div>
+
+      <p class="success-next">
+        Explore the builder community behind it: <a href="/index.html">Back to Lore of Ambition →</a>
+      </p>
+    </section>
+
+    <div class="divider" id="heroDivider"></div>
+
+    <!-- 4. PRODUCT PREVIEW / DAILY OPERATOR BRIEF -->
+    <section class="preview-card" aria-label="CLANKER Daily Operator Brief conceptual preview">
+      <div class="preview-header">
+        <div class="preview-identity">
+          <span class="preview-orb" aria-hidden="true"></span>
+          <span class="preview-name">CLANKER · Daily Operator Brief</span>
+        </div>
+        <span class="preview-status">Always On</span>
+      </div>
+
+      <div class="preview-disclaimer">
+        <span>Illustrative workflow examples showing how CLANKER is designed to assist your day.</span>
+        <span class="preview-concept-tag">Conceptual Preview</span>
+      </div>
+
+      <div class="preview-feed">
+        <div class="preview-item">
+          <div>
+            <div class="preview-item-label">MORNING PRIORITY</div>
+            <div class="preview-item-text">
+              Landing page launch is 90% ready. Two remaining tasks queued from yesterday's notes — want your checklist
+              ordered by impact?
+            </div>
+          </div>
+          <span class="preview-meta">08:30 AM</span>
+        </div>
+
+        <div class="preview-item">
+          <div>
+            <div class="preview-item-label">CONTEXT RECALL</div>
+            <div class="preview-item-text">
+              Remembered your Friday accountability check-in and summarized 4 progress logs into one update draft.
+            </div>
+          </div>
+          <span class="preview-meta">On demand</span>
+        </div>
+
+        <div class="preview-item">
+          <div>
+            <div class="preview-item-label">NEXT ACTION</div>
+            <div class="preview-item-text">
+              Cleared 3 recurring reminders and blocked 90 minutes of deep work before your afternoon calls.
+            </div>
+          </div>
+          <span class="preview-meta">Automated</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. WHY CLANKER SECTION -->
+    <section class="section-block" aria-labelledby="whyHeading">
+      <div class="section-header-center">
+        <span class="kicker">WHY CLANKER</span>
+        <h2 id="whyHeading">Less context-switching.<br>More finished work.</h2>
+        <p>
+          Generic chatbots wait for prompts. CLANKER stays aligned with your ongoing projects, keeps track of what you
+          promised yourself, and helps you move faster every day.
+        </p>
+      </div>
+
+      <div class="pillars">
+        <div class="card pillar">
+          <div class="pillar-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <polyline points="12 7 12 12 15 15" />
+            </svg>
+          </div>
+          <h3>Proactive Daily Briefs</h3>
+          <p>Start every morning with a clean snapshot of deadlines, focus priorities, and open follow-ups.</p>
+        </div>
+
+        <div class="card pillar">
+          <div class="pillar-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 2L2 7l10 5 10-5-10-5z" />
+              <path d="M2 17l10 5 10-5" />
+              <path d="M2 12l10 5 10-5" />
+            </svg>
+          </div>
+          <h3>Persistent Context</h3>
+          <p>CLANKER remembers your projects, tone, and working style so every conversation picks up right where you
+            left off.</p>
+        </div>
+
+        <div class="card pillar">
+          <div class="pillar-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+          </div>
+          <h3>Effortless Execution</h3>
+          <p>Turn messy voice notes, ideas, and goals into structured plans, drafts, and actionable next steps.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. BUILT FOR SECTION -->
+    <section class="section-block" aria-labelledby="builtForHeading">
+      <span class="kicker">BUILT FOR</span>
+      <h2 class="section-title" id="builtForHeading">How builders use CLANKER</h2>
+
+      <div class="usecase-grid">
+        <div class="card usecase-card">
+          <div class="uc-cat">Founders</div>
+          <h3 class="uc-title">Daily Priorities &amp; Follow-Ups</h3>
+          <p class="uc-desc">Keep product milestones, outreach threads, and key decisions organized in one calm brief.</p>
+        </div>
+
+        <div class="card usecase-card">
+          <div class="uc-cat">Creators</div>
+          <h3 class="uc-title">Ideas to Shipped Updates</h3>
+          <p class="uc-desc">Capture rough thoughts on the go and turn your raw progress into crisp build logs.</p>
+        </div>
+
+        <div class="card usecase-card">
+          <div class="uc-cat">Solo Makers</div>
+          <h3 class="uc-title">Personal Accountability</h3>
+          <p class="uc-desc">Stay consistent on long-term projects with gentle nudges and weekly progress recaps.</p>
+        </div>
+
+        <div class="card usecase-card">
+          <div class="uc-cat">Operators</div>
+          <h3 class="uc-title">Zero Mental Clutter</h3>
+          <p class="uc-desc">Offload scheduling notes, reminders, and synthesis so your energy stays on deep work.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. EARLY ACCESS SECTION -->
+    <section class="early-access-card" aria-labelledby="earlyAccessHeading">
+      <span class="kicker">EARLY ACCESS</span>
+      <h2 id="earlyAccessHeading">Reserve Early Access to CLANKER</h2>
+      <p>Join the early-access list to get invited in the first rollout wave and help shape how CLANKER evolves.</p>
+
+      <div class="early-perks">
+        <div class="perk">
+          <span class="perk-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </span>
+          <span>Priority invite when CLANKER beta opens.</span>
+        </div>
+        <div class="perk">
+          <span class="perk-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </span>
+          <span>Direct feedback channel to shape assistant workflows.</span>
+        </div>
+        <div class="perk">
+          <span class="perk-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </span>
+          <span>Seamless connection with your Lore of Ambition journey.</span>
+        </div>
+        <div class="perk">
+          <span class="perk-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </span>
+          <span>Early-supporter access perks at launch.</span>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <a href="/clanker.html#early-access" class="btn-primary" id="bottomWaitlistCta">Join the Waitlist ↑</a>
+        <a href="/index.html" class="btn-secondary">Explore Lore of Ambition →</a>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-logo">CLANKER · by Lore of Ambition</div>
+      <p class="footer-tagline">A personal AI assistant for people who build things.</p>
+
+      <div class="footer-socials">
+        <a href="https://www.instagram.com/loreofambition/?hl=en" target="_blank" rel="noopener"
+          aria-label="Follow on Instagram">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path
+              d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z" />
+          </svg>
+        </a>
+        <a href="https://www.youtube.com/@noconclusionstoday570" target="_blank" rel="noopener"
+          aria-label="Subscribe on YouTube">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path
+              d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+          </svg>
+        </a>
+        <a href="https://x.com/loreofambition" target="_blank" rel="noopener" aria-label="Follow on X">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path
+              d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Lore of Ambition. All rights reserved.</span>
+        <span class="footer-dot">·</span>
+        <a href="/index.html">Lore of Ambition</a>
+        <span class="footer-dot">·</span>
+        <a href="mailto:loreofambition@gmail.com">Contact</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Supabase JS Client (shared waitlist table with Lore of Ambition) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    const SUPABASE_URL = 'https://rsmbsrczbfbemmjnfput.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_md9uRto33VlOXrkd-H3p_Q_Nc5ju4yS';
+    const STORAGE_KEY = 'clanker_waitlist_email';
+
+    const supabaseClient = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const form = document.getElementById('clankerSignupForm');
+    const emailInput = document.getElementById('emailInput');
+    const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
+    const formError = document.getElementById('formError');
+    const heroSection = document.getElementById('early-access');
+    const heroDivider = document.getElementById('heroDivider');
+    const successScreen = document.getElementById('successScreen');
+    const counterStrip = document.getElementById('counterStrip');
+    const counterEl = document.getElementById('counterNum');
+    const memberNumEl = document.getElementById('memberNum');
+    const confirmedEmailEl = document.getElementById('confirmedEmail');
+    const bottomWaitlistCta = document.getElementById('bottomWaitlistCta');
+
+    let latestCount = null;
+    let isSubmitting = false;
+
+    function isValidEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+    }
+
+    function showError(message) {
+      if (formError) {
+        formError.textContent = message;
+        formError.style.display = 'block';
+      }
+      if (emailInput) {
+        emailInput.setAttribute('aria-invalid', 'true');
+      }
+    }
+
+    function clearError() {
+      if (formError) {
+        formError.textContent = '';
+        formError.style.display = 'none';
+      }
+      if (emailInput) {
+        emailInput.removeAttribute('aria-invalid');
+      }
+    }
+
+    function showSuccess(email, countValue) {
+      if (heroSection) heroSection.style.display = 'none';
+      if (heroDivider) heroDivider.style.display = 'none';
+      if (memberNumEl) {
+        memberNumEl.textContent = countValue !== null
+          ? '#' + String(countValue).padStart(3, '0')
+          : 'Confirmed';
+      }
+      if (confirmedEmailEl && email) {
+        confirmedEmailEl.textContent = 'Reserved for ' + email;
+      }
+      if (successScreen) {
+        successScreen.style.display = 'block';
+      }
+    }
+
+    async function fetchCount() {
+      if (!supabaseClient) return null;
+      try {
+        const { count, error } = await supabaseClient
+          .from('waitlist')
+          .select('*', { count: 'exact', head: true });
+        if (!error && typeof count === 'number') {
+          latestCount = count;
+          if (counterEl) counterEl.textContent = String(count);
+          if (counterStrip) counterStrip.style.display = 'flex';
+          return count;
+        }
+      } catch (err) {
+        console.error('[fetchCount] Error fetching waitlist count:', err);
+      }
+      return null;
+    }
+
+    // Load live waitlist count only from Supabase (never hardcoded)
+    fetchCount();
+
+    // Handle bottom CTA click: scroll to form and focus email input
+    if (bottomWaitlistCta) {
+      bottomWaitlistCta.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = heroSection && heroSection.style.display !== 'none'
+          ? heroSection
+          : successScreen;
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        if (emailInput && heroSection && heroSection.style.display !== 'none') {
+          setTimeout(function () { emailInput.focus(); }, 350);
+        }
+      });
+    }
+
+    if (emailInput) {
+      emailInput.addEventListener('input', clearError);
+    }
+
+    if (form) {
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (isSubmitting || !emailInput) return;
+
+        clearError();
+        const email = emailInput.value.trim().toLowerCase();
+
+        if (!email) {
+          showError('Please enter your email address.');
+          emailInput.focus();
+          return;
+        }
+
+        if (!isValidEmail(email)) {
+          showError('Please enter a valid email address (for example, you@email.com).');
+          emailInput.focus();
+          return;
+        }
+
+        try {
+          if (window.localStorage && window.localStorage.getItem(STORAGE_KEY) === email) {
+            showError("You've already reserved a spot with this email.");
+            return;
+          }
+        } catch (_) {
+          // Ignore storage access errors
+        }
+
+        if (!supabaseClient) {
+          showError('Waitlist service could not be loaded. Please refresh and try again.');
+          return;
+        }
+
+        isSubmitting = true;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Joining...';
+        }
+
+        try {
+          const { error: insertError } = await supabaseClient
+            .from('waitlist')
+            .insert([{ email }]);
+
+          if (insertError) {
+            if (insertError.code === '23505') {
+              try {
+                if (window.localStorage) window.localStorage.setItem(STORAGE_KEY, email);
+              } catch (_) {}
+              showError("You're already on the CLANKER waitlist!");
+            } else {
+              showError('Could not save your spot right now. Please try again.');
+            }
+            return;
+          }
+
+          try {
+            if (window.localStorage) window.localStorage.setItem(STORAGE_KEY, email);
+          } catch (_) {}
+
+          const updatedCount = await fetchCount();
+          showSuccess(email, updatedCount !== null ? updatedCount : latestCount);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {
+          showError('Network error — please check your connection and try again.');
+          console.error('[waitlist] Submission failed:', err);
+        } finally {
+          isSubmitting = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Join waitlist';
+          }
+        }
+      });
+    }
+  </script>
+
+</body>
+
+</html>

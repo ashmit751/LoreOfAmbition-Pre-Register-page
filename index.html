@@ -81,7 +81,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 16px;
       padding: 32px 0 0;
+    }
+
+    .logo-link {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
     }
 
     .logo-img {
@@ -90,11 +97,61 @@
       display: block;
     }
 
+    .nav-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+
+    .switch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: background 180ms ease, color 180ms ease;
+      white-space: nowrap;
+    }
+
+    .switch-pill:hover {
+      color: var(--text-primary);
+    }
+
+    .switch-pill.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .switch-pill .pill-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--accent);
+    }
+
+    .switch-pill.active .pill-tag {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+
     .nav-link {
       font-size: 13px;
       color: var(--text-muted);
       text-decoration: none;
       transition: color 180ms ease;
+      white-space: nowrap;
     }
 
     .nav-link:hover {
@@ -410,6 +467,140 @@
       line-height: 1.6;
     }
 
+    /* ===== CLANKER SPOTLIGHT ===== */
+    .clanker-spotlight {
+      position: relative;
+      background: linear-gradient(160deg, rgba(59, 130, 246, 0.08) 0%, var(--surface) 55%, rgba(245, 158, 11, 0.05) 100%);
+      border: 1px solid var(--primary-border);
+      border-radius: 20px;
+      padding: 36px 32px;
+      margin-bottom: 64px;
+      overflow: hidden;
+    }
+
+    .clanker-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .clanker-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: 999px;
+      padding: 5px 12px;
+    }
+
+    .clanker-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .clanker-tag {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .clanker-spotlight h2 {
+      font-family: var(--font-heading);
+      font-size: clamp(22px, 3.8vw, 30px);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .clanker-spotlight h2 .accent-word {
+      color: var(--primary);
+    }
+
+    .clanker-lead {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      max-width: 540px;
+      margin-bottom: 24px;
+    }
+
+    .clanker-highlights {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .clanker-mini {
+      background: rgba(8, 17, 31, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .clanker-mini strong {
+      display: block;
+      font-family: var(--font-heading);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .clanker-mini span {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      display: block;
+    }
+
+    .clanker-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .clanker-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 22px;
+      border-radius: 10px;
+      transition: background 180ms ease, transform 100ms ease;
+    }
+
+    .clanker-btn:hover {
+      background: #2563EB;
+    }
+
+    .clanker-btn:active {
+      transform: translateY(1px);
+    }
+
+    .clanker-subnote {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
     /* ===== FOUNDING CARD ===== */
     .founding {
       background: var(--surface);
@@ -667,8 +858,24 @@
     @media (max-width: 560px) {
 
       /* Nav */
+      nav {
+        flex-wrap: wrap;
+        row-gap: 14px;
+      }
+
       .logo-img {
         height: 64px;
+      }
+
+      .nav-switcher {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+      }
+
+      .switch-pill {
+        flex: 1;
+        justify-content: center;
       }
 
       /* Hero */
@@ -693,6 +900,20 @@
       /* Pillars — single column */
       .pillars {
         grid-template-columns: 1fr;
+      }
+
+      /* CLanker spotlight — compact padding & single column */
+      .clanker-spotlight {
+        padding: 26px 20px;
+      }
+
+      .clanker-highlights {
+        grid-template-columns: 1fr;
+      }
+
+      .clanker-btn {
+        width: 100%;
+        justify-content: center;
       }
 
       /* Blog — single column */
@@ -729,8 +950,14 @@
   <div class="wrap">
 
     <nav>
-      <img src="assets/Gemini_Generated_Image_8uetn98uetn98uet-removebg-preview.png" alt="Lore of Ambition"
-        class="logo-img">
+      <a href="index.html" class="logo-link">
+        <img src="assets/Gemini_Generated_Image_8uetn98uetn98uet-removebg-preview.png" alt="Lore of Ambition"
+          class="logo-img">
+      </a>
+      <div class="nav-switcher" role="navigation" aria-label="Product switcher">
+        <a href="index.html" class="switch-pill active" aria-current="page">Lore</a>
+        <a href="clanker.html" class="switch-pill">CLanker <span class="pill-tag">AI</span></a>
+      </div>
       <a href="#" class="nav-link" id="igLink">Follow the build ↗</a>
     </nav>
 
@@ -819,6 +1046,37 @@
         </p>
       </div>
     </div>
+
+    <!-- CLanker Product Section -->
+    <section class="clanker-spotlight" id="clanker" aria-labelledby="clankerHeading">
+      <div class="clanker-top">
+        <span class="clanker-badge"><span class="clanker-dot" aria-hidden="true"></span> Introducing CLanker</span>
+        <span class="clanker-tag">Personal AI Assistant</span>
+      </div>
+      <h2 id="clankerHeading">Meet <span class="accent-word">CLanker</span> — your personal AI assistant.</h2>
+      <p class="clanker-lead">
+        Built for ambitious builders who want less friction and more output. CLanker keeps track of your tasks,
+        remembers your context, and turns scattered ideas into clear daily momentum.
+      </p>
+      <div class="clanker-highlights">
+        <div class="clanker-mini">
+          <strong>Proactive Briefs</strong>
+          <span>Surface priorities, reminders, and loose ends before your day starts.</span>
+        </div>
+        <div class="clanker-mini">
+          <strong>Persistent Memory</strong>
+          <span>Retains project context, preferences, and ongoing goals automatically.</span>
+        </div>
+        <div class="clanker-mini">
+          <strong>Fast Execution</strong>
+          <span>Draft updates, organize plans, and clear busywork in one place.</span>
+        </div>
+      </div>
+      <div class="clanker-actions">
+        <a href="clanker.html" class="clanker-btn">Explore CLanker →</a>
+        <span class="clanker-subnote">Early-access waitlist now open</span>
+      </div>
+    </section>
 
     <!-- Blog Section -->
     <section class="blog-section">
